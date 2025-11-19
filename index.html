@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SOM-TECH – Gallery Dalbo</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:system-ui;
+  background:#fffef3;
+  transition:0.3s;
+}
+
+/* DARK MODE */
+body.dark{
+  background:#111;
+  color:#fff;
+}
+body.dark .card{
+  background:#222;
+  box-shadow:0 2px 10px #00000050;
+  color:#fff;
+}
+body.dark .modal-box,
+body.dark .formBox{
+  background:#222;
+  color:#fff;
+}
+body.dark input,
+body.dark textarea{
+  background:#333;
+  color:#fff;
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:5px;
+  background:#fff;
+  border-bottom:2px solid #eee;
+}
+body.dark header{
+  background:#222;
+  border-color:#333;
+}
+.brand{
+  font-size:20px;
+  font-weight:bold;
+}
+.theme-toggle{
+  padding:8px 12px;
+  border-radius:8px;
+  border:0;
+  background:#e5b200;
+  font-weight:bold;
+  cursor:pointer;
+}
+.search{
+  display:none;
+  gap:1px;
+}
+.search input{
+  padding:8px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+/* GALLERY */
+.gallery{
+  max-width:900px;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;
+  padding:16px;
+}
+.card{
+  background:#ffffff;
+  padding:10px;
+  border-radius:10px;
+  box-shadow:0 2px 10px #f0c41970;
+  cursor:pointer;
+}
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.card h3{
+  margin:6px 0;
+  font-size:17px;
+}
+.price{
+  font-weight:bold;
+  color:#e5b200;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  display:none;
+  background:rgba(0,0,0,0.6);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:50;
+}
+.modal.open{
+  display:flex;
+}
+.modal-box{
+  background:#fff;
+  width:95%;
+  max-width:900px;
+  border-radius:12px;
+  padding:14px;
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.big-img{
+  width:100%;
+  max-height:60vh;
+  object-fit:contain;
+}
+.thumbs{
+  display:flex;
+  gap:1px;
+  flex-wrap:wrap;
+}
+.thumbs img{
+  width:80px;
+  height:80px;
+  object-fit:cover;
+  border-radius:8px;
+  cursor:pointer;
+  border:2px solid transparent;
+}
+.thumbs img.active{
+  border-color:#e5b200;
+}
+
+.btn{
+  padding:10px 14px;
+  background:#e5b200;
+  border:0;
+  border-radius:1px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#000;
+}
+.close{
+  background:#d43f3a;
+  color:#fff;
+}
+
+/* ORDER MODAL */
+.orderModal{
+  position:fixed;
+  inset:0;
+  display:none;
+  background:rgba(0,0,0,0.7);
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  z-index:100;
+}
+.orderModal.open{
+  display:flex;
+}
+.formBox{
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  width:95%;
+  max-width:420px;
+  box-shadow:0 2px 10px #00000040;
+}
+.input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+.submitBtn{
+  background:#e5b200;
+  padding:10px 14px;
+  border:0;
+  border-radius:8px;
+  width:100%;
+  font-weight:bold;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💡 JAREERE COMPANY </div>
+
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 / ☀️</button>
+
+  <div class="search">
+    <input type="search" id="q" placeholder="Raadi alaab..." />
+    <button class="btn" onclick="applySearch()">Raadi</button>
+  </div>
+</header>
+
+<h2 style="text-align:center;margin-top:16px;">JAREERE SHOES COMPANY</h2>
+
+<div class="gallery" id="items"></div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <img id="mainImg" class="big-img" src="">
+    <h3 id="mTitle"></h3>
+    <p id="mPrice" class="price"></p>
+
+    <button class="btn" onclick="openOrder()">Dalbo</button>
+    <button class="btn close" onclick="closeModal()">Xidh</button>
+
+    <div style="width:100%;margin-top:10px;">
+      <h4>noocyo kale </h4>
+      <div class="thumbs" id="thumbBox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="orderModal" id="orderBox">
+  <form class="formBox" action="https://formspree.io/f/mblqjqgv" method="POST" target="_blank" onsubmit="handleSubmit(event)">
+    <h3>Foomka Dalbashada</h3>
+
+    <label>Alaabta:</label>
+    <input type="text" id="orderProduct" name="product" class="input" readonly>
+
+    <label>Qiimaha:</label>
+    <input type="text" id="orderPrice" name="price" class="input" readonly>
+
+    <label>Magaca:</label>
+    <input type="text" name="name" class="input" required>
+
+    <label>Number:</label>
+    <input type="text" name="phone" class="input" required>
+
+    <label>Number-ka Lacagta aad ka direyso (EVC/SOMTEL/SOMNET):</label>
+    <input type="text" name="payment_number" class="input" required>
+
+    <label>Gmail:</label>
+    <input type="email" name="gmail" class="input" required>
+
+
+    <label>Fariin:</label>
+    <textarea name="message" class="input" rows="3"></textarea>
+
+    <button class="submitBtn">Dir Dalabka</button>
+    <button type="button" class="btn close" style="width:100%;margin-top:8px;" onclick="closeOrder()">Xidh</button>
+  </form>
+</div>
+
+<script>
+
+/* THEME SWITCH */
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+/* PRODUCTS */
+const products = [
+{
+ name:"gucci 37-41",
+  price:"$17",
+  images:[
+    "https://i.postimg.cc/9Qrtm3w0/IMG_20251113_WA0017_(1).png",
+    "https://i.postimg.cc/QdwgV6c1/IMG_20251113_WA0017_(2).png",
+    "https://i.postimg.cc/Z52P0f6f/IMG_20251113_WA0017_(4).png" ,
+    "https://i.postimg.cc/DwHQmC1p/IMG_20251113_WA0017_(5).png" ,
+  ]
+},
+{
+    name:"T.N.Z -2 suun ",
+  price:"$17",
+  images:[
+    "https://i.postimg.cc/x1zt2kZ8/IMG-20250816-WA0046.png",
+    "https://i.postimg.cc/3J7KppXY/IMG_20250816_WA0046_(4).png",
+    "https://i.postimg.cc/qMLpGRwc/IMG_20250816_WA0046_(2).png" ,
+    "https://i.postimg.cc/BQsqDDT1/IMG_20250816_WA0046_(3).png" ,
+    
+    
+  ]
+},
+{
+  name:"buud baby ",
+  price:"$15",
+  images:[
+    "https://i.postimg.cc/9fWdgnB3/IMG_20251113_WA0023.jpg",
+    "https://i.postimg.cc/PqtWVRQ7/IMG_20251113_WA0021.jpg",
+    "https://i.postimg.cc/hGSLZ50D/IMG_20251113_WA0022.jpg",
+    "https://i.postimg.cc/fbwcqrvw/IMG_20251113_WA0024.jpg"
+   ,
+  ]
+},
+{
+  name:"kabo-rag 37-41",
+  price:"$13",
+  images:[
+    "https://i.postimg.cc/vmd9BbhR/IMG_20250816_WA0013.png",
+    "https://i.postimg.cc/zvPKXh2f/IMG_20250816_WA0013_(3).png",
+    "https://i.postimg.cc/WbCgBMJ4/IMG_20250816_WA0013_(2).png" ,
+    "https://i.postimg.cc/Qd71hHpy/IMG_20250816_WA0013_(1).png" ,
+  ]
+}
+];
+
+/* LOAD PRODUCTS */
+const items = document.getElementById('items');
+products.forEach((p,i)=>{
+  items.innerHTML += `
+    <div class="card" onclick="openModal(${i})">
+      <img src="${p.images[0]}" />
+      <h3>${p.name}</h3>
+      <div class="price">${p.price}</div>
+    </div>`;
+});
+
+/* MODAL */
+let current = 0;
+function openModal(i){
+  current = i;
+  const p = products[i];
+  modal.classList.add("open");
+  mainImg.src = p.images[0];
+  mTitle.textContent = p.name;
+  mPrice.textContent = p.price;
+
+  thumbBox.innerHTML="";
+  p.images.forEach((img,idx)=>{
+    thumbBox.innerHTML += `
+      <img src="${img}" class="${idx===0?'active':''}" onclick="swapImg(${idx})">
+    `;
+  });
+}
+
+function swapImg(i){
+  mainImg.src = products[current].images[i];
+  document.querySelectorAll(".thumbs img").forEach(e=>e.classList.remove("active"));
+  document.querySelectorAll(".thumbs img")[i].classList.add("active");
+}
+
+function closeModal(e){
+  if(e && e.target!==modal) return;
+  modal.classList.remove("open");
+}
+
+/* ORDER */
+function openOrder(){
+  orderBox.classList.add("open");
+  orderProduct.value = products[current].name;
+  orderPrice.value = products[current].price;
+}
+function closeOrder(){
+  orderBox.classList.remove("open");
+}
+
+/* SEARCH */
+function applySearch(){
+  const q = document.getElementById('q').value.toLowerCase();
+  const cards = document.querySelectorAll('.card');
+
+  cards.forEach(c=>{
+    const name = c.querySelector('h3').textContent.toLowerCase();
+    c.style.display = name.includes(q) ? "block" : "none";
+  });
+}
+
+/* FORM SUBMIT */
+function handleSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+
+  form.submit();
+
+  showConfirmation();
+  closeOrder();
+  form.reset();
+}
+
+function showConfirmation() {
+  const confirmDiv = document.createElement('div');
+  confirmDiv.style = `
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  `;
+
+  const box = document.createElement('div');
+  box.style = `
+    background: #fff;
+    padding: 20px 30px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #2e7d32;
+    text-align: center;
+    box-shadow: 0 0 20px #2e7d3240;
+  `;
+  box.textContent = "Dalabkaaga waa la diray! Mahadsanid.";
+
+  confirmDiv.appendChild(box);
+  document.body.appendChild(confirmDiv);
+
+  setTimeout(() => {
+    document.body.removeChild(confirmDiv);
+  }, 3000);
+}
+</script>
+
+</body>
+</html>
